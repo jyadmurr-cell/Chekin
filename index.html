@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>Daily Check-in</title>
+<meta name="theme-color" content="#6E8F76">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Check-in">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F4F1EA; --paper:#FBF9F4; --ink:#3B3A33; --muted:#7C7A6E; --line:#E6E1D5;
+    --sage:#6E8F76; --sage-deep:#5A7A62; --sage-soft:#E3ECE2; --clay:#C2876B; --clay-soft:#F3E4DB;
+    --shadow:0 6px 22px rgba(70,66,54,.08); --r:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:"Nunito Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55;
+    background-image:radial-gradient(circle at 18% -10%, #EAF0E8 0%, rgba(234,240,232,0) 45%),radial-gradient(circle at 110% 8%, #F5E7DE 0%, rgba(245,231,222,0) 40%);background-attachment:fixed;
+    padding-top:env(safe-area-inset-top);}
+  .wrap{max-width:480px;margin:0 auto;padding:22px 18px 124px;}
+  header.app{padding:8px 4px 18px;}
+  .greeting{font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--sage-deep);font-weight:700;}
+  h1{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:1.95rem;margin:.15em 0 .1em;letter-spacing:-.01em;}
+  .sub{color:var(--muted);font-size:.95rem;margin:0;}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;margin:14px 0;}
+  .card h2{font-family:"Fraunces",serif;font-weight:500;font-size:1.3rem;margin:0 0 4px;}
+  .card .hint{color:var(--muted);font-size:.9rem;margin:0 0 14px;}
+  .stepper{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 4px;}
+  .stepper .label{font-weight:700;font-size:1rem;}
+  .stepper .sub2{color:var(--muted);font-size:.82rem;font-weight:400;display:block;}
+  .ctrl{display:flex;align-items:center;gap:14px;}
+  .round{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--sage-deep);font-size:1.5rem;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s,background .15s,border-color .15s;line-height:1;}
+  .round:active{transform:scale(.9);}
+  .round:hover{background:var(--sage-soft);border-color:var(--sage);}
+  .val{min-width:46px;text-align:center;font-size:1.5rem;font-weight:700;font-family:"Fraunces",serif;}
+  .val .u{font-size:.8rem;color:var(--muted);font-family:"Nunito Sans";font-weight:600;display:block;margin-top:-4px;}
+  hr.soft{border:none;border-top:1px solid var(--line);margin:18px 0;}
+  .btn{display:block;width:100%;border:none;border-radius:14px;padding:15px;font-size:1.02rem;font-weight:700;font-family:"Nunito Sans";cursor:pointer;transition:transform .12s,background .15s;}
+  .btn.primary{background:var(--sage);color:#fff;box-shadow:0 4px 14px rgba(110,143,118,.35);}
+  .btn.primary:active{transform:translateY(1px);}
+  .btn.primary:hover{background:var(--sage-deep);}
+  .btn.ghost{background:transparent;color:var(--sage-deep);border:1.5px solid var(--line);}
+  .btn.ghost:hover{background:var(--sage-soft);}
+  .btn.small{padding:11px;font-size:.92rem;border-radius:12px;}
+  .launch{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;margin:10px 0;transition:transform .12s,box-shadow .15s;}
+  .launch:hover{box-shadow:var(--shadow);transform:translateY(-1px);}
+  .launch .dot{width:42px;height:42px;border-radius:13px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-family:"Fraunces",serif;font-size:1.2rem;font-weight:600;}
+  .launch .dot.a{background:var(--sage-soft);color:var(--sage-deep);}
+  .launch .dot.b{background:var(--clay-soft);color:var(--clay);}
+  .launch .t{flex:1;}
+  .launch .t b{display:block;font-size:1.02rem;}
+  .launch .t span{color:var(--muted);font-size:.86rem;}
+  .launch .arr{color:var(--muted);font-size:1.3rem;}
+  .lastscore{font-size:.82rem;color:var(--sage-deep);font-weight:700;margin-top:3px;}
+  .q{margin:0 0 18px;padding-bottom:16px;border-bottom:1px solid var(--line);}
+  .q:last-of-type{border-bottom:none;}
+  .qnum{font-family:"Fraunces",serif;color:var(--sage-deep);font-weight:600;font-size:.85rem;}
+  .qtext{font-weight:600;margin:2px 0 12px;font-size:1.02rem;}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 10px;font-size:.86rem;font-weight:600;color:var(--ink);cursor:pointer;text-align:center;transition:all .14s;line-height:1.25;}
+  .opt:hover{border-color:var(--sage);}
+  .opt.sel{background:var(--sage);border-color:var(--sage);color:#fff;box-shadow:0 3px 10px rgba(110,143,118,.3);}
+  .qlead{color:var(--muted);font-size:.92rem;margin:0 0 16px;}
+  .result{text-align:center;padding:8px 4px 4px;}
+  .score-ring{font-family:"Fraunces",serif;font-size:3.2rem;font-weight:500;line-height:1;margin:6px 0 2px;}
+  .band{display:inline-block;padding:6px 16px;border-radius:999px;font-weight:700;font-size:.9rem;margin:8px 0;}
+  .scale{display:flex;gap:4px;margin:16px 0 6px;}
+  .scale .seg{height:8px;flex:1;border-radius:6px;background:var(--line);}
+  .care{background:var(--clay-soft);border:1px solid #EAD3C6;border-radius:16px;padding:16px;margin:16px 0 4px;text-align:left;font-size:.92rem;}
+  .care b{color:var(--clay);} .care a{color:var(--clay);font-weight:700;}
+  .stat-row{display:flex;gap:10px;margin:4px 0 6px;}
+  .stat{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;}
+  .stat .n{font-family:"Fraunces",serif;font-size:1.5rem;font-weight:500;}
+  .stat .l{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700;}
+  .spark{display:flex;align-items:flex-end;gap:3px;height:54px;margin:8px 0;}
+  .spark .b{flex:1;background:var(--sage-soft);border-radius:4px 4px 2px 2px;min-height:4px;}
+  .spark .b.clay{background:var(--clay-soft);}
+  .logline{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);font-size:.9rem;}
+  .logline:last-child{border-bottom:none;}
+  .logline .d{color:var(--muted);font-size:.82rem;}
+  .pill{font-size:.74rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--sage-soft);color:var(--sage-deep);}
+  .empty{color:var(--muted);text-align:center;padding:18px;font-size:.92rem;}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:999px;font-weight:700;font-size:.9rem;opacity:0;pointer-events:none;transition:all .3s;z-index:50;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  nav{position:fixed;bottom:0;left:0;right:0;background:rgba(251,249,244,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:40;}
+  .tab{flex:1;max-width:150px;border:none;background:none;padding:8px 4px;border-radius:14px;cursor:pointer;color:var(--muted);font-family:"Nunito Sans";font-weight:700;font-size:.74rem;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .15s,background .15s;}
+  .tab svg{width:22px;height:22px;}
+  .tab.active{color:var(--sage-deep);background:var(--sage-soft);}
+  .view{display:none;animation:fade .35s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .disclaimer{color:var(--muted);font-size:.78rem;text-align:center;margin:18px 6px 4px;line-height:1.5;}
+  .backbtn{background:none;border:none;color:var(--sage-deep);font-weight:700;font-family:"Nunito Sans";font-size:.95rem;cursor:pointer;padding:6px 0;margin-bottom:4px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="app">
+    <div class="greeting" id="greeting">Daily check-in</div>
+    <h1 id="title">How are you today?</h1>
+    <p class="sub">A quiet place to note how you're doing — and to show your doctor the real picture over time.</p>
+  </header>
+
+  <section class="view active" id="view-today">
+    <div class="card">
+      <h2>Today's note</h2>
+      <p class="hint">Takes about 20 seconds. There's no right answer — just what's true today.</p>
+      <div class="stepper">
+        <div class="label">Panic attacks today<span class="sub2">moments of sudden, intense fear</span></div>
+        <div class="ctrl"><button class="round" onclick="bump('panic',-1)">−</button><div class="val"><span id="panicVal">0</span></div><button class="round" onclick="bump('panic',1)">+</button></div>
+      </div>
+      <hr class="soft">
+      <div class="stepper">
+        <div class="label">Hours slept last night<span class="sub2">a rough estimate is fine</span></div>
+        <div class="ctrl"><button class="round" onclick="bump('sleep',-0.5)">−</button><div class="val"><span id="sleepVal">7</span><span class="u">hours</span></div><button class="round" onclick="bump('sleep',0.5)">+</button></div>
+      </div>
+      <hr class="soft">
+      <button class="btn primary" onclick="saveDaily()">Save today</button>
+    </div>
+    <p class="disclaimer">A personal tracking tool, not a diagnosis. Everything stays private on this phone — nothing is sent anywhere.</p>
+  </section>
+
+  <section class="view" id="view-checkin">
+    <div id="checkin-home">
+      <div class="card">
+        <h2>Weekly check-ins</h2>
+        <p class="hint">These two short questionnaires are the same ones doctors use. Once a week is plenty — they reflect the last two weeks.</p>
+        <div class="launch" onclick="startQ('phq9')"><div class="dot a">M</div><div class="t"><b>Mood (PHQ-9)</b><span>9 questions · about low mood and energy</span><div class="lastscore" id="last-phq9"></div></div><div class="arr">›</div></div>
+        <div class="launch" onclick="startQ('gad7')"><div class="dot b">A</div><div class="t"><b>Anxiety (GAD-7)</b><span>7 questions · about worry and tension</span><div class="lastscore" id="last-gad7"></div></div><div class="arr">›</div></div>
+      </div>
+      <p class="disclaimer">Answer honestly — there are no wrong answers, and only you and the people you choose will see these.</p>
+    </div>
+    <div id="checkin-quiz" style="display:none;">
+      <button class="backbtn" onclick="cancelQ()">‹ Back</button>
+      <div class="card">
+        <h2 id="qtitle"></h2>
+        <p class="qlead">Over the last 2 weeks, how often have you been bothered by the following?</p>
+        <div id="qlist"></div>
+        <button class="btn primary" onclick="submitQ()" style="margin-top:8px;">See result</button>
+      </div>
+    </div>
+    <div id="checkin-result" style="display:none;">
+      <div class="card">
+        <div class="result">
+          <div class="qnum" id="rtitle"></div>
+          <div class="score-ring" id="rscore">0</div>
+          <div class="band" id="rband"></div>
+          <div class="scale" id="rscale"></div>
+          <p class="hint" id="rrange" style="margin-top:10px;"></p>
+        </div>
+        <div id="rcare"></div>
+        <button class="btn primary small" onclick="goHomeCheckin()" style="margin-top:10px;">Done</button>
+      </div>
+      <p class="disclaimer">A score is a snapshot for tracking, not a diagnosis. Bring it to your psychiatrist so they can see the trend.</p>
+    </div>
+  </section>
+
+  <section class="view" id="view-history">
+    <div class="card">
+      <h2>Your progress</h2>
+      <p class="hint">The trend over time matters far more than any single day.</p>
+      <div class="stat-row">
+        <div class="stat"><div class="n" id="avgPanic">–</div><div class="l">Avg panic / day</div></div>
+        <div class="stat"><div class="n" id="avgSleep">–</div><div class="l">Avg sleep (7d)</div></div>
+      </div>
+      <p class="hint" style="margin:14px 0 2px;">Panic attacks — last 14 days</p>
+      <div class="spark" id="sparkPanic"></div>
+      <p class="hint" style="margin:14px 0 2px;">Sleep hours — last 14 days</p>
+      <div class="spark" id="sparkSleep"></div>
+    </div>
+    <div class="card">
+      <h2>Check-in scores</h2>
+      <div id="scoreHistory"><p class="empty">No questionnaires saved yet.</p></div>
+    </div>
+    <div class="card">
+      <h2>Summary for the doctor</h2>
+      <p class="hint">A quick text summary you can copy into a message or read out at the appointment.</p>
+      <button class="btn ghost small" onclick="copySummary()">Copy summary</button>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav>
+  <button class="tab active" id="tab-today" onclick="show('today')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>Today</button>
+  <button class="tab" id="tab-checkin" onclick="show('checkin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Check-in</button>
+  <button class="tab" id="tab-history" onclick="show('history')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l3-4 3 3 4-6"/></svg>Progress</button>
+</nav>
+
+<script>
+/* ---------- storage: localStorage (private to this device) ---------- */
+const KEY="checkin.v1";
+let state={daily:[],phq9:[],gad7:[]};
+function load(){try{const r=localStorage.getItem(KEY);if(r)state=JSON.parse(r);}catch(e){}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+const PHQ9={title:"Mood check-in (PHQ-9)",short:"phq9",max:27,
+  q:["Little interest or pleasure in doing things","Feeling down, depressed, or hopeless","Trouble falling or staying asleep, or sleeping too much","Feeling tired or having little energy","Poor appetite or overeating","Feeling bad about yourself — or that you are a failure or have let people down","Trouble concentrating on things, such as reading or watching TV","Moving or speaking so slowly that others noticed — or being so restless that you move around a lot more than usual","Thoughts that you would be better off not here, or of hurting yourself in some way"],
+  bands:[[0,4,"Minimal","#6E8F76"],[5,9,"Mild","#8FA15A"],[10,14,"Moderate","#C9A23F"],[15,19,"Moderately high","#C2876B"],[20,27,"High","#B5635A"]]};
+const GAD7={title:"Anxiety check-in (GAD-7)",short:"gad7",max:21,
+  q:["Feeling nervous, anxious, or on edge","Not being able to stop or control worrying","Worrying too much about different things","Trouble relaxing","Being so restless that it's hard to sit still","Becoming easily annoyed or irritable","Feeling afraid as if something awful might happen"],
+  bands:[[0,4,"Minimal","#6E8F76"],[5,9,"Mild","#8FA15A"],[10,14,"Moderate","#C9A23F"],[15,21,"High","#B5635A"]]};
+const OPTS=["Not at all","Several days","More than half the days","Nearly every day"];
+let draft={type:null,answers:[]};
+let today={panic:0,sleep:7};
+
+load();
+init();
+function init(){setGreeting();refreshDailyInputs();renderLastScores();renderHistory();}
+function setGreeting(){const h=new Date().getHours();document.getElementById('greeting').textContent=h<12?"Good morning":h<18?"Good afternoon":"Good evening";}
+
+function refreshDailyInputs(){const k=dateKey();const ex=state.daily.find(e=>e.date===k);if(ex){today.panic=ex.panic;today.sleep=ex.sleep;}document.getElementById('panicVal').textContent=today.panic;document.getElementById('sleepVal').textContent=today.sleep;}
+function bump(w,a){if(w==='panic'){today.panic=Math.max(0,today.panic+a);document.getElementById('panicVal').textContent=today.panic;}else{today.sleep=Math.min(14,Math.max(0,Math.round((today.sleep+a)*2)/2));document.getElementById('sleepVal').textContent=today.sleep;}}
+function saveDaily(){const k=dateKey();state.daily=state.daily.filter(e=>e.date!==k);state.daily.push({date:k,panic:today.panic,sleep:today.sleep});state.daily.sort((a,b)=>a.date<b.date?-1:1);persist();renderHistory();toast("Saved today ✓");}
+
+function defFor(t){return t==='phq9'?PHQ9:GAD7;}
+function startQ(t){draft={type:t,answers:new Array(defFor(t).q.length).fill(null)};const def=defFor(t);document.getElementById('qtitle').textContent=def.title;document.getElementById('qlist').innerHTML=def.q.map((qt,i)=>`<div class="q"><div class="qnum">Question ${i+1}</div><div class="qtext">${qt}</div><div class="opts">${OPTS.map((o,v)=>`<div class="opt" data-q="${i}" data-v="${v}" onclick="pick(${i},${v},this)">${o}</div>`).join('')}</div></div>`).join('');swapCheckin('quiz');}
+function pick(i,v,el){draft.answers[i]=v;document.querySelectorAll(`.opt[data-q="${i}"]`).forEach(o=>o.classList.remove('sel'));el.classList.add('sel');}
+function submitQ(){if(draft.answers.includes(null)){toast("A few questions still need an answer");const idx=draft.answers.indexOf(null);const n=document.querySelector(`.opt[data-q="${idx}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'});return;}const def=defFor(draft.type);const total=draft.answers.reduce((a,b)=>a+b,0);state[draft.type].push({date:dateKey(),total,answers:[...draft.answers]});persist();showResult(def,total,draft.answers);renderLastScores();renderHistory();}
+function bandFor(def,total){return def.bands.find(b=>total>=b[0]&&total<=b[1])||def.bands[def.bands.length-1];}
+function showResult(def,total,answers){document.getElementById('rtitle').textContent=def.title;document.getElementById('rscore').textContent=total;const b=bandFor(def,total);const badge=document.getElementById('rband');badge.textContent=b[2];badge.style.background=b[3]+"22";badge.style.color=b[3];document.getElementById('rscale').innerHTML=def.bands.map(s=>`<div class="seg" style="background:${total>=s[0]?s[3]:'var(--line)'}"></div>`).join('');document.getElementById('rrange').textContent=`Score ${total} of ${def.max}. This reflects the past two weeks.`;const care=document.getElementById('rcare');care.innerHTML='';if(def.short==='phq9'&&answers[8]>0){care.innerHTML=`<div class="care"><p style="margin:0 0 8px;">You noted some heavy thoughts on the last question. Saying that honestly takes courage — and it's exactly the kind of thing worth telling your psychiatrist, who will want to know.</p><p style="margin:0;">You don't have to carry it alone. If things ever feel like too much, <b>Embrace Lifeline</b> is there any time, day or night: call <a href="tel:1564">1564</a> (Lebanon). In an emergency, go to the nearest emergency department.</p></div>`;}swapCheckin('result');}
+function cancelQ(){swapCheckin('home');}
+function goHomeCheckin(){swapCheckin('home');}
+function swapCheckin(w){document.getElementById('checkin-home').style.display=w==='home'?'block':'none';document.getElementById('checkin-quiz').style.display=w==='quiz'?'block':'none';document.getElementById('checkin-result').style.display=w==='result'?'block':'none';window.scrollTo({top:0,behavior:'smooth'});}
+function renderLastScores(){for(const t of['phq9','gad7']){const arr=state[t];const el=document.getElementById('last-'+t);if(arr.length){const last=arr[arr.length-1];const b=bandFor(defFor(t),last.total);el.textContent=`Last: ${last.total} · ${b[2]} (${fmt(last.date)})`;}else el.textContent='';}}
+
+function renderHistory(){const recent=state.daily.slice(-7);if(state.daily.length){document.getElementById('avgPanic').textContent=(recent.reduce((a,b)=>a+b.panic,0)/Math.max(1,recent.length)).toFixed(1);document.getElementById('avgSleep').textContent=(recent.reduce((a,b)=>a+b.sleep,0)/Math.max(1,recent.length)).toFixed(1)+'h';}const last14=state.daily.slice(-14);const maxP=Math.max(1,...last14.map(e=>e.panic));const maxS=Math.max(1,...last14.map(e=>e.sleep),10);document.getElementById('sparkPanic').innerHTML=last14.length?last14.map(e=>`<div class="b clay" style="height:${8+(e.panic/maxP)*46}px" title="${fmt(e.date)}: ${e.panic}"></div>`).join(''):'<div class="empty" style="width:100%">No entries yet</div>';document.getElementById('sparkSleep').innerHTML=last14.length?last14.map(e=>`<div class="b" style="height:${8+(e.sleep/maxS)*46}px" title="${fmt(e.date)}: ${e.sleep}h"></div>`).join(''):'<div class="empty" style="width:100%">No entries yet</div>';const all=[...state.phq9.map(e=>({...e,t:'Mood (PHQ-9)',def:PHQ9})),...state.gad7.map(e=>({...e,t:'Anxiety (GAD-7)',def:GAD7}))].sort((a,b)=>a.date<b.date?1:-1);const sh=document.getElementById('scoreHistory');sh.innerHTML=all.length?all.map(e=>{const b=bandFor(e.def,e.total);return `<div class="logline"><div><b>${e.t}</b><div class="d">${fmt(e.date)}</div></div><div style="text-align:right"><span class="pill" style="background:${b[3]}22;color:${b[3]}">${e.total} · ${b[2]}</span></div></div>`;}).join(''):'<p class="empty">No questionnaires saved yet.</p>';}
+
+function copySummary(){const L=["Check-in summary — Tia",""];if(state.phq9.length){const l=state.phq9[state.phq9.length-1];const b=bandFor(PHQ9,l.total);L.push(`PHQ-9 (mood): ${l.total}/27 — ${b[2]} (${fmt(l.date)})`);if(l.answers[8]>0)L.push(`  • Note: item 9 (thoughts of being better off not here) endorsed — discussed with clinician.`);}if(state.gad7.length){const l=state.gad7[state.gad7.length-1];const b=bandFor(GAD7,l.total);L.push(`GAD-7 (anxiety): ${l.total}/21 — ${b[2]} (${fmt(l.date)})`);}const recent=state.daily.slice(-7);if(recent.length){L.push("",`Last 7 days — avg ${(recent.reduce((a,b)=>a+b.panic,0)/recent.length).toFixed(1)} panic attacks/day, avg ${(recent.reduce((a,b)=>a+b.sleep,0)/recent.length).toFixed(1)}h sleep/night.`,"Daily detail:");recent.forEach(e=>L.push(`  ${fmt(e.date)}: ${e.panic} panic, ${e.sleep}h sleep`));}if(L.length<=2){toast("Nothing saved to summarise yet");return;}const text=L.join("\n");if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>toast("Summary copied ✓"),()=>fb(text));}else fb(text);}
+function fb(text){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast("Summary copied ✓");}catch(e){toast("Couldn't copy automatically");}document.body.removeChild(ta);}
+
+function dateKey(d=new Date()){return d.toISOString().slice(0,10);}
+function fmt(k){const[y,m,d]=k.split('-');return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric'});}
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById('view-'+v).classList.add('active');document.getElementById('tab-'+v).classList.add('active');if(v==='checkin')swapCheckin('home');if(v==='history')renderHistory();window.scrollTo({top:0,behavior:'smooth'});}
+let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}));}
+</script>
+</body>
+</html>
